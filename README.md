@@ -111,35 +111,6 @@ Running `unpack` twice reuses the existing work folder and changes nothing.
 - Writes go to a `.tmp` file first, then replace the target; the previous file becomes `.bak`.
 - Empty directories survive.
 
-## Signing
 
-Editing an IPA invalidates its code signature. Unsigned repacks work with TrollStore Lite /
-LiveContainer; Sideloadly, AltStore and plain installs need re-signing. On-device signing:
-
-```sh
-ldid -S Payload/MyApp.app/MyApp
-ldid -S entitlements.plist Payload/MyApp.app/MyApp
-```
-
-## Sharing without the installer
-
-Zip the app files except `IPAs\` and `dist\`. The code is not tied to this PC's folder name,
-Tailscale account, phone name or phone folder; set `vscodePath` in `pancake.config.json` for the
-machine that will run it. `.gitignore` keeps `IPAs\`, `dist\`, `*.bak` and `*.tmp` out of a
-repository.
-
-## Releasing a new version
-
-1. Update `MyAppVersion` / `VersionInfoVersion` in `installer/PancakeStudio.iss`, and the version
-   text in `docs/index.html` and `README.md`.
-2. Install [Inno Setup 6](https://jrsoftware.org/isinfo.php) (the compiler is `ISCC.exe`), then from
-   the project folder run:
-
-   ```powershell
-   ISCC.exe installer\PancakeStudio.iss
-   ```
-
-   This writes `dist\PancakeStudio-Setup.exe`.
-3. On GitHub, draft a new release with tag `vX.Y.Z`, attach `dist\PancakeStudio-Setup.exe`, and
-   publish. The website's download button always points at the latest release asset with that
-   name, so nothing on the page needs changing.
+App and Github page made entirely by Deepseek, I claim no ownership, Do what you wish with it.
+To run IPA a signing or fakesign software is required, I recommend Sidestore or Trollstore.

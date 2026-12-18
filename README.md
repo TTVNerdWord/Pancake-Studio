@@ -2,7 +2,7 @@
 
 Pick an `.ipa`, edit it in VS Code, auto-repack on save, send it to your iPhone.
 
-**Website:** <https://ttvnerdword.github.io/pancake-studio/>  
+**Website:** <https://ttvnerdword.github.io/Pancake-Studio/>
 **Download:** [PancakeStudio-Setup.exe](https://github.com/TTVNerdWord/pancake-studio/releases/latest/download/PancakeStudio-Setup.exe)  
 **Releases:** <https://github.com/TTVNerdWord/pancake-studio/releases>
 

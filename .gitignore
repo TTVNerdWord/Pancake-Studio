@@ -1,0 +1,7 @@
+# Unpacked IPA projects and packer backups are personal working files, not app source.
+IPAs/
+*.bak
+*.tmp
+
+# Built installer; attach it to GitHub Releases instead of committing it.
+dist/

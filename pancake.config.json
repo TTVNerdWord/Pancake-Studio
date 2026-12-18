@@ -1,0 +1,9 @@
+{
+  "appName": "Pancake Studio",
+  "tagline": "Pick an .ipa  ->  edit in VS Code  ->  saves repack it  ->  send to the phone",
+  "icon": "pancake-studio.ico",
+  "projectFolder": "IPAs",
+  "projectSuffix": "-tweaked",
+  "sendSuffix": "-tweaked",
+  "vscodePath": "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\bin\\code.cmd"
+}

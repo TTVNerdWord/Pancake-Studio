@@ -14,3 +14,20 @@ function Get-PancakeConfig {
     }
     return $config
 }
+
+function Resolve-PancakeProjectRoot {
+    param(
+        [Parameter(Mandatory = $true)][string]$Root,
+        [Parameter(Mandatory = $true)][string]$ProjectFolder
+    )
+
+    # Relative folders stay beside the app (the default). Absolute folders and
+    # %ENVIRONMENT% variables let the project folder live anywhere.
+    $expanded = [Environment]::ExpandEnvironmentVariables($ProjectFolder)
+    if (-not [System.IO.Path]::IsPathRooted($expanded)) {
+        $expanded = Join-Path $Root $expanded
+    }
+    $full = [System.IO.Path]::GetFullPath($expanded).TrimEnd('\', '/')
+    if ($full -match '^[A-Za-z]:$') { $full += '\' }
+    return $full
+}

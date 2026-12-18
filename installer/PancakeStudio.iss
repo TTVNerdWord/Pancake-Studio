@@ -2,7 +2,7 @@
 ; Build with: ISCC.exe installer\PancakeStudio.iss
 
 #define MyAppName "Pancake Studio"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "TTVNerdWord"
 #define MyAppURL "https://ttvnerdword.github.io/pancake-studio/"
 #define MyAppSupportURL "https://github.com/TTVNerdWord/pancake-studio/issues"
@@ -17,7 +17,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppSupportURL}
 AppUpdatesURL={#MyAppUpdatesURL}
-VersionInfoVersion=1.0.1.0
+VersionInfoVersion=1.1.0.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription={#MyAppName} installer
 VersionInfoProductName={#MyAppName}
@@ -58,8 +58,8 @@ Source: "..\3 - AUTO REPACK while editing.cmd"; DestDir: "{app}"; Flags: ignorev
 Source: "..\pancake.config.json"; DestDir: "{app}"; Flags: onlyifdoesntexist
 
 [Icons]
-Name: "{autoprograms}\Pancake Studio"; Filename: "{win}\System32\wscript.exe"; Parameters: """{app}\Pancake Studio.vbs"""; WorkingDir: "{app}"; IconFilename: "{app}\pancake-studio.ico"; Comment: "Pick an .ipa, edit in VS Code, repack on save, send to iPhone"
-Name: "{autodesktop}\Pancake Studio"; Filename: "{win}\System32\wscript.exe"; Parameters: """{app}\Pancake Studio.vbs"""; WorkingDir: "{app}"; IconFilename: "{app}\pancake-studio.ico"; Comment: "Pick an .ipa, edit in VS Code, repack on save, send to iPhone"; Tasks: desktopicon
+Name: "{autoprograms}\Pancake Studio"; Filename: "{win}\System32\wscript.exe"; Parameters: """{app}\Pancake Studio.vbs"""; WorkingDir: "{app}"; IconFilename: "{app}\pancake-studio.ico"; Comment: "Pick an .ipa, unpack and edit, repack on save, send via Taildrop"
+Name: "{autodesktop}\Pancake Studio"; Filename: "{win}\System32\wscript.exe"; Parameters: """{app}\Pancake Studio.vbs"""; WorkingDir: "{app}"; IconFilename: "{app}\pancake-studio.ico"; Comment: "Pick an .ipa, unpack and edit, repack on save, send via Taildrop"; Tasks: desktopicon
 
 [Run]
 Filename: "{win}\System32\wscript.exe"; Parameters: """{app}\Pancake Studio.vbs"""; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,Pancake Studio}"; Flags: nowait postinstall skipifsilent

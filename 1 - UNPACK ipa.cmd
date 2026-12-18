@@ -48,8 +48,7 @@ echo.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT%" unpack "%TARGET%"
 
 echo.
-echo   Your files are in a project folder inside "IPAs" (one per ipa):
-echo   %~dp0IPAs
+echo   Your files are in the configured project folder (one per ipa).
 echo.
 echo   Open that folder in VS Code, or just use Pancake Studio.
 echo.

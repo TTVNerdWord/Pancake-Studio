@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pancake Studio — edit IPAs, repack on save, send to iPhone</title>
-  <meta name="description" content="Pancake Studio unpacks an IPA, opens it in VS Code, repacks it on every save, and sends it to your iPhone over Tailscale Taildrop.">
+  <title>Pancake Studio — edit IPAs, repack on save, send via Taildrop</title>
+  <meta name="description" content="Pancake Studio unpacks an IPA, optionally opens it in VS Code, repacks it on every save, and sends it to your chosen Tailscale device over Taildrop.">
   <meta name="theme-color" content="#0f0d09">
   <link rel="icon" href="pancake-studio.ico">
   <link rel="canonical" href="https://ttvnerdword.github.io/pancake-studio/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Pancake Studio — edit IPAs, repack on save, send to iPhone">
+  <meta property="og:title" content="Pancake Studio — edit IPAs, repack on save, send via Taildrop">
   <meta property="og:description" content="A small Windows app for editing .ipa files without the unzip / edit / rezip dance.">
   <meta property="og:url" content="https://ttvnerdword.github.io/pancake-studio/">
   <meta property="og:image" content="https://ttvnerdword.github.io/pancake-studio/app-screenshot.png">
@@ -40,17 +40,17 @@
       <div class="hero-copy">
         <p class="eyebrow">A tiny Windows toolkit for tinkering with .ipa files</p>
         <h1>Edit an <span>.ipa.</span><br>Save it. <span class="accent">Send it.</span></h1>
-        <p class="lead">Pancake Studio unpacks your IPA into a project folder, opens it in VS Code, repacks it every time you save, and Taildrops the result straight to your iPhone.</p>
+        <p class="lead">Pancake Studio unpacks your IPA into a project folder you choose, opens it in VS Code when you want, repacks it every time you save, and Taildrops the result to the device you pick.</p>
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/TTVNerdWord/pancake-studio/releases/latest/download/PancakeStudio-Setup.exe">Download for Windows</a>
           <a class="btn btn-ghost" href="https://github.com/TTVNerdWord/pancake-studio">View on GitHub</a>
         </div>
-        <p class="fineprint">v1.0.1 · Windows 10 / 11 · Free &amp; open source (MIT) · No account or server</p>
+        <p class="fineprint">v1.1.0 · Windows 10 / 11 · Free &amp; open source (MIT) · No account or server</p>
       </div>
       <figure class="hero-shot">
         <div class="window-glow" aria-hidden="true"></div>
-        <img src="app-screenshot.png" width="620" height="524" alt="The dark Pancake Studio window: choose an .ipa, unpack and open it in VS Code, repack now, send to iPhone, and a log showing unpack, repack and send-ready messages.">
-        <figcaption>The whole app. Pick a file, leave it open, edit in VS Code.</figcaption>
+        <img src="app-screenshot.png" width="620" height="524" alt="The dark Pancake Studio window: choose an .ipa, pick a Tailscale device, unpack, repack, send over Taildrop, and toggle VS Code and auto-repack options.">
+        <figcaption>The whole app. Pick a file and a device, then unpack, edit and send.</figcaption>
       </figure>
     </section>
 
@@ -62,12 +62,12 @@
         <li class="step">
           <span class="step-number">01</span>
           <h3>Pick an IPA</h3>
-          <p>Choose any <code>.ipa</code> from Downloads, Desktop, wherever. It gets its own self-contained project under <code>IPAs\</code>; the original file is left alone.</p>
+          <p>Choose any <code>.ipa</code> from Downloads, Desktop, wherever. It gets its own self-contained project under the configured <code>projectFolder</code> (default <code>IPAs\</code>); the original file is left alone.</p>
         </li>
         <li class="step">
           <span class="step-number">02</span>
-          <h3>Unpack + open in VS Code</h3>
-          <p>One click extracts <code>Payload\*.app</code> and opens the project in VS Code with workspace trust off, so there is no popup to click through.</p>
+          <h3>Unpack, with VS Code optional</h3>
+          <p>One click extracts <code>Payload\*.app</code>. <strong>Open VS Code after unpack</strong> is on by default and opens the project with workspace trust off; untick it when you just want to unpack.</p>
         </li>
         <li class="step">
           <span class="step-number">03</span>
@@ -76,8 +76,8 @@
         </li>
         <li class="step">
           <span class="step-number">04</span>
-          <h3>Send to iPhone</h3>
-          <p>Pancake Studio finds an online iOS peer on your Tailscale network and sends the new IPA over Taildrop. No IP addresses or device names to configure.</p>
+          <h3>Send to your device</h3>
+          <p>Pick an online device from the <strong>Send to</strong> dropdown, then send the new IPA over Taildrop. Press <strong>Refresh</strong> after Tailscale changes.</p>
         </li>
       </ol>
     </section>
@@ -99,7 +99,7 @@
         <article class="feature">
           <p class="feature-tag">Tailscale</p>
           <h3>Your tailnet, not someone else's</h3>
-          <p>Device discovery asks the local Tailscale client for the current account's peers, so it works for any tailnet. Pick the first online iPhone and go.</p>
+          <p>Device discovery asks the local Tailscale client for the current account's peers, so it works for any tailnet. iOS devices are listed first; pick the one you want and send.</p>
         </article>
         <article class="feature">
           <p class="feature-tag">Local</p>
@@ -109,7 +109,7 @@
         <article class="feature">
           <p class="feature-tag">Yours</p>
           <h3>Branding lives in config</h3>
-          <p>App name, tagline, icon, project folders and VS Code path are all in <code>pancake.config.json</code>. Nothing personal is baked into the code.</p>
+          <p>App name, tagline, icon, project folder and VS Code path are all in <code>pancake.config.json</code>. Point <code>projectFolder</code> at an absolute path or an environment-variable path to keep projects anywhere. Nothing personal is baked into the code.</p>
         </article>
         <article class="feature">
           <p class="feature-tag">Scriptable</p>
@@ -131,15 +131,15 @@
           </li>
           <li>
             <h3>Have VS Code installed</h3>
-            <p>The default per-user VS Code install works out of the box. If yours lives somewhere else, set <code>vscodePath</code> in <code>pancake.config.json</code> to its <code>bin\code.cmd</code> launcher.</p>
+            <p>The default per-user VS Code install works out of the box. If yours lives somewhere else, set <code>vscodePath</code> in <code>pancake.config.json</code> to its <code>bin\code.cmd</code> launcher. If that path is missing, standard install locations and <code>code.cmd</code> on <code>PATH</code> are tried next.</p>
           </li>
           <li>
             <h3>Have Tailscale ready</h3>
-            <p>Install Tailscale on the PC and the iPhone, sign both into your tailnet, and enable Taildrop on the phone. The first online iOS peer is used automatically.</p>
+            <p>Install Tailscale on the PC and the receiving device, sign both into your tailnet, and enable Taildrop on the device. The <strong>Send to</strong> dropdown lists online peers; iOS devices are sorted first.</p>
           </li>
           <li>
             <h3>Launch and pick a file</h3>
-            <p>Open Pancake Studio, choose your <code>.ipa</code>, then click <strong>Unpack + Open in VS Code</strong>. Make an edit, save, and click <strong>Send to iPhone</strong>.</p>
+            <p>Open Pancake Studio, choose your <code>.ipa</code>, pick a <strong>Send to</strong> device, then click <strong>Unpack IPA</strong>. Keep <strong>Open VS Code after unpack</strong> ticked to edit right away, or untick it to only unpack. Save your edits, then click <strong>Send via Taildrop</strong>.</p>
           </li>
         </ol>
 
@@ -149,17 +149,17 @@
             <li>Windows 10 or 11</li>
             <li>An <code>.ipa</code> you have the right to modify</li>
             <li>VS Code</li>
-            <li>Tailscale on the PC and an iPhone, with Taildrop enabled</li>
+            <li>Tailscale on the PC and a receiving device, with Taildrop enabled</li>
           </ul>
           <div class="aside-block">
             <h4>Where things live</h4>
-            <p>The app installs to <code>%LOCALAPPDATA%\Programs\Pancake Studio</code>. Your unpacked projects are in its <code>IPAs\</code> folder and are not touched by the uninstaller.</p>
+            <p>The app installs to <code>%LOCALAPPDATA%\Programs\Pancake Studio</code>. Projects default to its <code>IPAs\</code> folder and are not touched by the uninstaller. Change <code>projectFolder</code> in <code>pancake.config.json</code> to move them; absolute paths and <code>%ENVIRONMENT_VARIABLES%</code> work.</p>
           </div>
           <div class="aside-block">
             <h4>Signing</h4>
             <p>Editing invalidates the IPA's signature. Unsigned repacks are fine with TrollStore Lite / LiveContainer; other install methods need re-signing.</p>
           </div>
-          <a class="btn btn-small btn-primary" href="https://github.com/TTVNerdWord/pancake-studio/releases/latest/download/PancakeStudio-Setup.exe">Download v1.0.1</a>
+          <a class="btn btn-small btn-primary" href="https://github.com/TTVNerdWord/pancake-studio/releases/latest/download/PancakeStudio-Setup.exe">Download v1.1.0</a>
         </aside>
       </div>
     </section>
@@ -173,15 +173,15 @@
       </details>
       <details>
         <summary>Where did my project folder go?</summary>
-        <p>Next to the app under <code>IPAs\&lt;name&gt;-tweaked\</code>. Inside is the project's own <code>.ipa</code>, a <code>.json</code> manifest, and the unpacked app folder. Unpacking from an original elsewhere leaves that original untouched.</p>
+        <p>By default, next to the app under <code>IPAs\&lt;name&gt;-tweaked\</code>. Set <code>projectFolder</code> in <code>pancake.config.json</code> to an absolute path such as <code>%USERPROFILE%\Documents\Pancake Studio Projects</code> to keep projects somewhere easier to reach. Inside each project is its own <code>.ipa</code>, a <code>.json</code> manifest, and the unpacked app folder. Unpacking from an original elsewhere leaves that original untouched.</p>
       </details>
       <details>
         <summary>VS Code didn't open — what now?</summary>
-        <p>Check that <code>vscodePath</code> in <code>pancake.config.json</code> points at the VS Code CLI launcher, <code>bin\code.cmd</code> — not <code>Code.exe</code>. The app log will show the exact path it tried if it's missing.</p>
+        <p>First check that <code>Open VS Code after unpack</code> is ticked. Then check <code>vscodePath</code> in <code>pancake.config.json</code>; it should point at the VS Code CLI launcher, <code>bin\code.cmd</code> — not <code>Code.exe</code>. If the configured path is missing, the app tries standard install locations and <code>code.cmd</code> on <code>PATH</code>. The unpack still succeeds when VS Code cannot be found, and the log shows the path it tried.</p>
       </details>
       <details>
-        <summary>Which iPhone gets the file?</summary>
-        <p>Whichever online iOS peer Tailscale reports first on the account the PC is signed into. Keep one iPhone online if you want a predictable target. The file lands in <strong>Files → On My iPhone → Tailscale</strong> as <code>&lt;name&gt;-tweaked.ipa</code>.</p>
+        <summary>Which device gets the file?</summary>
+        <p>The one selected in the <strong>Send to</strong> dropdown. It lists online Tailscale peers, with iOS devices first, and keeps your choice across <strong>Refresh</strong> while that device stays online. The file lands in the Tailscale app's file area on the receiving device as <code>&lt;name&gt;-tweaked.ipa</code>.</p>
       </details>
       <details>
         <summary>How do I update it later?</summary>

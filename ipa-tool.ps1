@@ -5,7 +5,7 @@
 .DESCRIPTION
     Every archive gets one self-contained project folder:
 
-        <this folder>\IPAs\MyApp-1.0-tweaked\
+        <projectFolder>\MyApp-1.0-tweaked\
             MyApp-1.0.ipa               <- the archive being edited
             MyApp-1.0.json              <- manifest (source + original file modes)
             MyApp-1.0\                  <- the unpacked app
@@ -33,7 +33,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 . (Join-Path $PSScriptRoot 'pancake-config.ps1')
 $script:Config        = Get-PancakeConfig -Root $PSScriptRoot
-$script:ProjectRoot   = Join-Path $PSScriptRoot $script:Config.projectFolder
+$script:ProjectRoot   = Resolve-PancakeProjectRoot -Root $PSScriptRoot -ProjectFolder $script:Config.projectFolder
 $script:ProjectSuffix = $script:Config.projectSuffix
 
 # ---------------------------------------------------------------- helpers
@@ -56,14 +56,15 @@ function New-Project([string]$projectDir, [string]$name, [string]$ipaPath) {
 
 function Get-ProjectFromIpa([string]$ipa) {
     # 1) the .ipa already sits inside a project folder -> that's the project
-    # 2) a project folder anywhere under IPAs\ holds <name>.json -> use it
-    # 3) otherwise the project doesn't exist yet: IPAs\<name>-tweaked
+    # 2) a project folder anywhere under projectFolder holds <name>.json -> use it
+    # 3) otherwise the project doesn't exist yet: <projectFolder>\<name>-tweaked
     $full = Get-FullPath $ipa
     $name = [System.IO.Path]::GetFileNameWithoutExtension($full)
-    $root = (Get-FullPath $script:ProjectRoot).TrimEnd('\')
+    $root = Get-FullPath $script:ProjectRoot
+    $rootPrefix = $root.TrimEnd('\') + '\'
 
-    if ($full.StartsWith($root + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
-        $rel = $full.Substring($root.Length).TrimStart('\')
+    if ($full.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+        $rel = $full.Substring($rootPrefix.Length).TrimStart('\')
         $projName = ($rel -split '[\\/]')[0]
         $projDir = Join-Path $root $projName
         $p = New-Project $projDir $name $full
@@ -118,7 +119,7 @@ function Resolve-Project([string]$p) {
         $probe = $parent
     }
 
-    throw "Don't know which project '$p' belongs to. Pass the .ipa, or a path inside IPAs\<project>\."
+    throw "Don't know which project '$p' belongs to. Pass the .ipa, or a path inside the configured project folder."
 }
 
 function Read-Manifest([string]$metaPath) {

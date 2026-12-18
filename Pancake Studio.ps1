@@ -275,26 +275,34 @@ $btnSend.ForeColor = [System.Drawing.Color]::White
 $btnSend.Enabled = $false
 $form.Controls.Add($btnSend)
 
-$watchCheck = New-Object System.Windows.Forms.CheckBox
-$watchCheck.Text = 'Auto-repack on save'
-$watchCheck.Checked = $true
-$watchCheck.AutoSize = $true
-$watchCheck.ForeColor = [System.Drawing.Color]::Gainsboro
-$watchCheck.Location = New-Object System.Drawing.Point((586 - $watchCheck.Width), 119)
-$watchCheck.Anchor = 'Top, Right'
-$form.Controls.Add($watchCheck)
+$options = New-Object System.Windows.Forms.FlowLayoutPanel
+$options.Location = New-Object System.Drawing.Point(18, 151)
+$options.Size = New-Object System.Drawing.Size(568, 22)
+$options.Anchor = 'Top, Left, Right'
+$options.FlowDirection = 'LeftToRight'
+$options.WrapContents = $true
+$options.BackColor = [System.Drawing.Color]::Transparent
+$form.Controls.Add($options)
 
 $freshCheck = New-Object System.Windows.Forms.CheckBox
 $freshCheck.Text = 'Fresh unpack (throws away edits)'
 $freshCheck.Checked = $false
 $freshCheck.AutoSize = $true
 $freshCheck.ForeColor = [System.Drawing.Color]::FromArgb(150, 150, 150)
-$freshCheck.Location = New-Object System.Drawing.Point(18, 150)
-$form.Controls.Add($freshCheck)
+$freshCheck.Margin = New-Object System.Windows.Forms.Padding(0, 0, 24, 0)
+$options.Controls.Add($freshCheck)
+
+$watchCheck = New-Object System.Windows.Forms.CheckBox
+$watchCheck.Text = 'Auto-repack on save'
+$watchCheck.Checked = $true
+$watchCheck.AutoSize = $true
+$watchCheck.ForeColor = [System.Drawing.Color]::Gainsboro
+$watchCheck.Margin = New-Object System.Windows.Forms.Padding(0)
+$options.Controls.Add($watchCheck)
 
 $log = New-Object System.Windows.Forms.RichTextBox
-$log.Location = New-Object System.Drawing.Point(18, 178)
-$log.Size = New-Object System.Drawing.Size(568, 244)
+$log.Location = New-Object System.Drawing.Point(18, 182)
+$log.Size = New-Object System.Drawing.Size(568, 240)
 $log.Anchor = 'Top, Bottom, Left, Right'
 $log.ReadOnly = $true
 $log.BackColor = [System.Drawing.Color]::FromArgb(20, 20, 20)
@@ -329,10 +337,11 @@ $btnBrowse.Add_Click({
         $ipaBox.Text = $script:Ipa
         $script:WorkDir = Invoke-Tool 'path' $script:Ipa
         $btnOpen.Enabled = $true
-        $btnRepack.Enabled = [bool]($script:WorkDir -and (Test-Path -LiteralPath $script:WorkDir))
+        $hasUnpack = [bool]($script:WorkDir -and (Test-Path -LiteralPath (Join-Path $script:WorkDir 'Payload') -PathType Container))
+        $btnRepack.Enabled = $hasUnpack
         $btnSend.Enabled = $true   # sending never needs the work folder
         Write-Log "Selected $(Split-Path $script:Ipa -Leaf)"
-        if ($script:WorkDir -and (Test-Path -LiteralPath $script:WorkDir)) { Write-Log 'Already unpacked - Repack / Send are ready.' } else { Write-Log 'Not unpacked yet - hit Unpack + Open in VS Code.' }
+        if ($hasUnpack) { Write-Log 'Already unpacked - Repack / Send are ready.' } else { Write-Log 'Not unpacked yet (or the old unpack is incomplete) - hit Unpack + Open in VS Code.' }
     }
 })
 

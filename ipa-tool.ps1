@@ -84,6 +84,16 @@ function Get-ProjectFromIpa([string]$ipa) {
     return (New-Project $def $name $full)
 }
 
+function Get-ProjectFromManifest([string]$metaPath) {
+    # The manifest sits inside its project, so resolve from there. The recorded
+    # source may point at an old install folder after the app has moved.
+    $full = Get-FullPath $metaPath
+    $projectDir = [System.IO.Path]::GetDirectoryName($full)
+    $name = [System.IO.Path]::GetFileNameWithoutExtension($full)
+    $m = Get-Content -LiteralPath $full -Raw | ConvertFrom-Json
+    return (New-Project $projectDir $name ([string]$m.source))
+}
+
 function Resolve-Project([string]$p) {
     # Accepts the .ipa, the manifest .json, or anything inside a project folder.
     $full = Get-FullPath $p
@@ -93,7 +103,7 @@ function Resolve-Project([string]$p) {
 
     if ($isLeaf -and $full -like '*.json') {
         $m = Get-Content -LiteralPath $full -Raw | ConvertFrom-Json
-        if ($m.source) { return Get-ProjectFromIpa $m.source }
+        if ($m.source) { return Get-ProjectFromManifest $full }
     }
 
     # Walk up from whatever was passed until a folder holding one of OUR manifests turns up.
@@ -101,7 +111,7 @@ function Resolve-Project([string]$p) {
     while ($probe -and (Test-Path -LiteralPath $probe -ErrorAction SilentlyContinue)) {
         foreach ($j in (Get-ChildItem -LiteralPath $probe -Filter *.json -File -ErrorAction SilentlyContinue)) {
             try { $m = Get-Content -LiteralPath $j.FullName -Raw -ErrorAction Stop | ConvertFrom-Json } catch { continue }
-            if ($m -and $m.source) { return Get-ProjectFromIpa $m.source }
+            if ($m -and $m.source) { return Get-ProjectFromManifest $j.FullName }
         }
         $parent = Split-Path $probe -Parent
         if (-not $parent -or $parent -eq $probe) { break }
@@ -127,6 +137,79 @@ function Test-IpaLayout([string]$dir) {
     $apps = Get-ChildItem -LiteralPath $payload -Directory | Where-Object { $_.Name -like '*.app' }
     if (-not $apps) { throw "Not a valid IPA layout: Payload contains no *.app bundle" }
     return $apps
+}
+
+function Get-UniqueSiblingPath([string]$target, [string]$tag) {
+    $parent = [System.IO.Path]::GetDirectoryName($target)
+    $leaf = [System.IO.Path]::GetFileName($target)
+    do {
+        $id = [guid]::NewGuid().ToString('N').Substring(0, 8)
+        $candidate = Join-Path $parent (".{0}.{1}-{2}" -f $leaf, $tag, $id)
+    } while (Test-Path -LiteralPath $candidate)
+    return $candidate
+}
+
+function Move-WorkDirAside([string]$workDir) {
+    # Prefer a single atomic rename. If another process (often VS Code) has the
+    # work folder as its current directory, Windows blocks deleting or renaming
+    # the root. Its children can still be moved aside, so keep the root and
+    # replace what is inside it instead of deleting the folder first.
+    $backup = Get-UniqueSiblingPath $workDir 'old'
+    try {
+        [System.IO.Directory]::Move($workDir, $backup)
+        return [pscustomobject]@{ Backup = $backup; MovedChildren = $false; Children = @() }
+    } catch {
+        $renameError = $_.Exception.Message
+    }
+
+    [System.IO.Directory]::CreateDirectory($backup) | Out-Null
+    $moved = New-Object System.Collections.Generic.List[string]
+    try {
+        foreach ($child in @(Get-ChildItem -LiteralPath $workDir -Force)) {
+            $dest = Join-Path $backup $child.Name
+            if ($child.PSIsContainer) { [System.IO.Directory]::Move($child.FullName, $dest) }
+            else { [System.IO.File]::Move($child.FullName, $dest) }
+            $moved.Add($child.Name)
+        }
+    } catch {
+        $moveError = $_.Exception.Message
+        for ($i = $moved.Count - 1; $i -ge 0; $i--) {
+            $from = Join-Path $backup $moved[$i]
+            $to = Join-Path $workDir $moved[$i]
+            if (Test-Path -LiteralPath $from -PathType Container) { [System.IO.Directory]::Move($from, $to) }
+            elseif (Test-Path -LiteralPath $from) { [System.IO.File]::Move($from, $to) }
+        }
+        try { [System.IO.Directory]::Delete($backup, $false) } catch { }
+        throw "Could not move the old work folder aside: $moveError (renaming it also failed: $renameError)"
+    }
+    return [pscustomobject]@{ Backup = $backup; MovedChildren = $true; Children = @($moved) }
+}
+
+function Undo-WorkDirInstall([string]$staging, [string]$workDir, $old) {
+    # Put the newly extracted tree back in staging, then restore the old one.
+    [System.IO.Directory]::CreateDirectory($staging) | Out-Null
+    if (Test-Path -LiteralPath $workDir) {
+        foreach ($child in @(Get-ChildItem -LiteralPath $workDir -Force)) {
+            $dest = Join-Path $staging $child.Name
+            if ($child.PSIsContainer) { [System.IO.Directory]::Move($child.FullName, $dest) }
+            else { [System.IO.File]::Move($child.FullName, $dest) }
+        }
+    }
+    if (-not $old) {
+        [System.IO.Directory]::Delete($workDir, $false)
+        return
+    }
+    if ($old.MovedChildren) {
+        foreach ($name in $old.Children) {
+            $from = Join-Path $old.Backup $name
+            $to = Join-Path $workDir $name
+            if (Test-Path -LiteralPath $from -PathType Container) { [System.IO.Directory]::Move($from, $to) }
+            else { [System.IO.File]::Move($from, $to) }
+        }
+        [System.IO.Directory]::Delete($old.Backup, $false)
+    } else {
+        [System.IO.Directory]::Move($old.Backup, $workDir)
+    }
 }
 
 function New-IpaArchive([string]$sourceDir, [string]$zipPath, [hashtable]$attrs) {
@@ -179,40 +262,84 @@ function Invoke-Unpack([string]$ipa) {
 
     if (Test-Path -LiteralPath $proj.WorkDir) {
         if (-not $Force) {
-            $apps = Test-IpaLayout $proj.WorkDir
+            try { $apps = Test-IpaLayout $proj.WorkDir }
+            catch { throw "The existing unpack is incomplete: $($_.Exception.Message) Turn on 'Fresh unpack' and click again to replace it." }
             Write-Host "Already unpacked: $($proj.WorkDir)"
             Write-Host "  app     $($apps[0].Name)"
             Write-Host "  (nothing touched - use -Force to re-extract and discard edits)"
             return
         }
-        Remove-Item -LiteralPath $proj.WorkDir -Recurse -Force
     }
 
     if (-not (Test-Path -LiteralPath $proj.ProjectDir)) { New-Item -ItemType Directory -Path $proj.ProjectDir -Force | Out-Null }
 
-    # Give the project its own copy of the archive; the original stays put.
-    if ((Get-FullPath $proj.Ipa) -ne (Get-FullPath $ipa)) {
-        Copy-Item -LiteralPath $ipa -Destination $proj.Ipa -Force
-    }
-
     $attrs = @{}
-    $zip = [System.IO.Compression.ZipFile]::OpenRead($proj.Ipa)
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($ipa)
     try {
         foreach ($e in $zip.Entries) { if ($e.FullName) { $attrs[$e.FullName] = [int]$e.ExternalAttributes } }
     } finally { $zip.Dispose() }
 
-    [System.IO.Compression.ZipFile]::ExtractToDirectory($proj.Ipa, $proj.WorkDir)
+    # Extract and validate a fresh tree in staging first. The live work folder
+    # is only swapped once the new tree is known to be complete, so a failed
+    # fresh unpack can no longer leave an empty folder that repack cannot use.
+    $staging = Get-UniqueSiblingPath $proj.WorkDir 'unpack'
+    $old = $null
+    $swapped = $false
+    try {
+        [System.IO.Compression.ZipFile]::ExtractToDirectory($ipa, $staging)
+        $apps = Test-IpaLayout $staging
+        $appName = $apps[0].Name
 
-    $manifest = [ordered]@{
-        source = $proj.Ipa
-        attrs  = $attrs
+        # Give the project its own copy of the archive only after it has been
+        # validated; a bad archive must not overwrite the existing project copy.
+        if ((Get-FullPath $proj.Ipa) -ne (Get-FullPath $ipa)) {
+            Copy-Item -LiteralPath $ipa -Destination $proj.Ipa -Force
+        }
+
+        if (Test-Path -LiteralPath $proj.WorkDir) {
+            $old = Move-WorkDirAside $proj.WorkDir
+            $swapped = $true
+        }
+        if ($old -and $old.MovedChildren) {
+            # The root itself is locked, so move the new children into it.
+            foreach ($child in @(Get-ChildItem -LiteralPath $staging -Force)) {
+                $dest = Join-Path $proj.WorkDir $child.Name
+                if ($child.PSIsContainer) { [System.IO.Directory]::Move($child.FullName, $dest) }
+                else { [System.IO.File]::Move($child.FullName, $dest) }
+            }
+            [System.IO.Directory]::Delete($staging, $false)
+        } else {
+            $swapped = $true
+            [System.IO.Directory]::Move($staging, $proj.WorkDir)
+        }
+
+        $manifest = [ordered]@{
+            source = $proj.Ipa
+            attrs  = $attrs
+        }
+        ($manifest | ConvertTo-Json -Depth 6) | Set-Content -LiteralPath $proj.Meta -Encoding UTF8
+    } catch {
+        $failure = $_
+        if ($swapped) {
+            try { Undo-WorkDirInstall $staging $proj.WorkDir $old }
+            catch { Write-Warning "Could not restore the previous work folder: $($_.Exception.Message)" }
+        }
+        if (Test-Path -LiteralPath $staging) {
+            Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue
+        }
+        throw $failure
     }
-    ($manifest | ConvertTo-Json -Depth 6) | Set-Content -LiteralPath $proj.Meta -Encoding UTF8
 
-    $apps = Test-IpaLayout $proj.WorkDir
+    if ($old) {
+        try { Remove-Item -LiteralPath $old.Backup -Recurse -Force -ErrorAction Stop }
+        catch {
+            Write-Warning "Fresh unpack finished, but the previous copy is still in use and was left at $($old.Backup). Close anything using it and delete that folder later."
+        }
+    }
+
     Write-Host "Unpacked  $($proj.Ipa)"
     Write-Host "  project $($proj.ProjectDir)"
-    Write-Host "  app     $($apps[0].Name)"
+    Write-Host "  app     $appName"
     Write-Host ""
     Write-Host "Edit under $($proj.WorkDir)\Payload\ then pack again."
 }

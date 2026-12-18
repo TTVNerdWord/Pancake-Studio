@@ -34,6 +34,9 @@ The UI resizes with its window and scales with display DPI.
 | **Send to iPhone** | repacks, sends over Taildrop, and reports the filename that landed on the phone |
 
 **Fresh unpack (throws away edits)** re-extracts from the archive instead of reusing the work folder.
+It validates a new copy first, then swaps it in. This works even while VS Code has the work folder
+open. If Windows still cannot delete the previous copy, it is left next to the work folder as a
+dot-prefixed `.old-...` directory and the log shows where it is.
 
 ## Configuration
 
@@ -110,6 +113,8 @@ Running `unpack` twice reuses the existing work folder and changes nothing.
 - New files default to `0644`; extension-less files and `.dylib`s get `0755`.
 - Writes go to a `.tmp` file first, then replace the target; the previous file becomes `.bak`.
 - Empty directories survive.
+- Fresh unpack never empties the live work folder first: a failed extraction leaves the previous
+  work tree and project archive as they were.
 
 
 App and Github page made entirely by Deepseek, I claim no ownership, Do what you wish with it.

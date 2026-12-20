@@ -150,6 +150,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\Pancake Studio.ps1"
 
 The app uses Windows PowerShell and WinForms with no extra packages. To build the installer, install Inno Setup 6 and run `ISCC.exe installer\PancakeStudio.iss` from the repository root. The installer is written to `dist\`.
 
+## Why?
+
+I often edit IPAs in VS Code, as I dont have a MacBook to access Xcode. I grew tired of going through my file explorer, renaming, unzipping, all that, so in response I made this tool. I hope it can save someone atleast a few minutes like it did for me. :)
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

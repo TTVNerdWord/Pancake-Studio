@@ -1,6 +1,6 @@
 # Pancake Studio
 
-Pick an `.ipa`, edit it in VS Code, auto-repack on save, send it to your iPhone.
+Pancake Studio unpacks an `.ipa` into a project folder, opens it in VS Code, repacks it on save, and sends it to an iPhone over Taildrop.
 
 **Website:** <https://ttvnerdword.github.io/Pancake-Studio/>  
 **Download:** [PancakeStudio-Setup.exe](https://github.com/TTVNerdWord/Pancake-Studio/releases/latest/download/PancakeStudio-Setup.exe)  
@@ -21,6 +21,8 @@ Pick an `.ipa`, edit it in VS Code, auto-repack on save, send it to your iPhone.
 The installer is not code-signed, so Windows SmartScreen may show "Windows protected your PC";
 choose **More info → Run anyway**. Reinstalling keeps your existing `pancake.config.json` and
 project folders.
+
+## Use
 
 Double-click **Pancake Studio.cmd** (or the **Pancake Studio** desktop shortcut) to run it.
 The UI resizes with its window and scales with display DPI.
@@ -138,6 +140,16 @@ Running `unpack` twice reuses the existing work folder and changes nothing.
 - Fresh unpack never empties the live work folder first: a failed extraction leaves the previous
   work tree and project archive as they were.
 
+## Development
 
-App and Github page made entirely by Deepseek, I claim no ownership, Do what you wish with it.
-To run IPA a signing or fakesign software is required, I recommend Sidestore or Trollstore.
+Run from a checkout by double-clicking `Pancake Studio.cmd`, or from PowerShell:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Pancake Studio.ps1"
+```
+
+The app uses Windows PowerShell and WinForms with no extra packages. To build the installer, install Inno Setup 6 and run `ISCC.exe installer\PancakeStudio.iss` from the repository root. The installer is written to `dist\`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

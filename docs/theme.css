@@ -1,3 +1,6 @@
+/* Shared site layout and components, using Pancake Studio's palette as the default.
+   Each product stylesheet loads after this file and overrides tokens/colors to keep its own palette. */
+
 :root {
   color-scheme: dark;
   --bg: #0f0d09;
